@@ -28,7 +28,7 @@ services:
       - key: LLM_API_KEY
         sync: false
       - key: LLM_MODEL
-        value: gemini-2.5-flash
+        value: gemini-flash-latest
       - key: SPORTMONKS_API_TOKEN
         sync: false
       - key: SPORTMONKS_POLL_MS

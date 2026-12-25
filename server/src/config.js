@@ -21,7 +21,7 @@ export const config = {
   runSimulator: process.env.RUN_SIMULATOR !== 'false',
   llmApiUrl: (process.env.LLM_API_URL || 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions').trim(),
   llmApiKey: (process.env.LLM_API_KEY || '').trim(),
-  llmModel: (process.env.LLM_MODEL || 'gemini-2.5-flash').trim(),
+  llmModel: (process.env.LLM_MODEL || 'gemini-flash-latest').trim(),
   llmDailyBudget: Number(process.env.LLM_DAILY_BUDGET) || 500,
   llmPerMinute: Number(process.env.LLM_PER_MIN) || 12,
   sportmonksToken: (process.env.SPORTMONKS_API_TOKEN || '').trim(),
