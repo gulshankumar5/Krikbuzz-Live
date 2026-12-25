@@ -1,0 +1,45 @@
+# G1 Multi-Instance Scaling Demo: 2 API/WS nodes + Redis Pub/Sub + MongoDB
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api-1:
+    build: .
+    ports:
+      - "4001:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - MONGODB_URI=mongodb://mongo:27017/krikbuzz
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=krikbuzz-super-secret-production-key-32-chars
+      - ADMIN_EMAIL=admin@krikbuzz.live
+      - ADMIN_PASSWORD=Admin@123
+      - RUN_SIMULATOR=true
+    depends_on:
+      - mongo
+      - redis
+
+  api-2:
+    build: .
+    ports:
+      - "4002:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - MONGODB_URI=mongodb://mongo:27017/krikbuzz
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=krikbuzz-super-secret-production-key-32-chars
+      - ADMIN_EMAIL=admin@krikbuzz.live
+      - ADMIN_PASSWORD=Admin@123
+      - RUN_SIMULATOR=true
+    depends_on:
+      - mongo
+      - redis

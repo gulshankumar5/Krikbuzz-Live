@@ -1,0 +1,11 @@
+# Engineering Walkthrough
+
+## 1. How does a reconnecting fan catch up without missing a ball?
+The client tracks `lastSeq` in memory (`client/src/hooks/useMatch.js`). When network connectivity drops, it reconnects with exponential backoff (or 250–1000ms jitter on server restart code `1012`) to `/ws?matchId=<id>&since=<lastSeq>`. On the server (`server/src/services/hub.js`), the socket joins the live room first so concurrent deliveries are buffered, then streams missed deliveries from MongoDB via a cursor in strict `seq` order, flushes buffered balls deduplicated by `seq`, and sends `synced`. Every ball is saved to MongoDB *before* broadcast, guaranteeing replay completeness.
+
+## 2. How is the AI prevented from hallucinating cricket stats?
+* **Ask the Match (`server/src/services/ask.js`)**: The LLM never generates stats or answers directly. It only converts the user's question into a whitelisted JSON query plan (`{ type, params }`). Our server validates the plan, computes all numbers using the exact same pure functions as the scoreboard (`score.js`), and formats the response in code. Out-of-scope questions (future winners, weather, other matches, unknown players) receive a fixed refusal with zero numbers.
+* **Commentary & Innings Summaries (`commentary.js`, `summary.js`)**: Every delivery gets an instant deterministic template line so the live feed is never blocked. AI-generated lines pass through `numbersGrounded()`, which extracts every digit and number-word (`four`, `fifty`, `century`) and rejects the line if any number is absent from the ball's stored data.
+
+## 3. How does real live match data (Sportmonks) work alongside `demo`?
+`demo` runs continuously via the built-in simulator so automated tests and off-hours demos always have sub-3s ball-by-ball updates. When `SPORTMONKS_API_TOKEN` is set in `.env`, `sportmonksSync.js` polls Sportmonks Cricket API v2.0 (`/livescores`) with `localteam,visitorteam,runs,venue,batting.batsman,bowling.bowler,lineup,balls` (falling back gracefully if a plan restricts `balls`), mapping real active batters at the crease, current bowler, full batting/bowling tables, and live deliveries into the exact same UI and WebSocket protocol.

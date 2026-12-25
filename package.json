@@ -1,0 +1,15 @@
+{
+  "name": "krikbuzz-live-pro",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test",
+    "test:contract": "npm --prefix server run test:contract",
+    "load": "npm --prefix server run load"
+  }
+}
